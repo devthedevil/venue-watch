@@ -1,0 +1,25 @@
+# Fast timers for demonstrations and tests. Same as `--profile demo`.
+# Every timer is about five times shorter than in config/default.toml, so a
+# fault is detected, handled and closed within a few seconds.
+
+[timing]
+feed_heartbeat_s = 0.2
+line_silent_s = 0.8
+arbitration_window_ms = 10.0
+rerequest_timeout_ms = 50.0
+rerequest_attempts = 3
+session_heartbeat_s = 0.2
+session_stale_s = 0.6
+session_dead_s = 1.5
+login_timeout_s = 1.0
+reconnect_base_s = 0.2
+reconnect_max_s = 1.0
+gate_reopen_s = 1.0
+
+[alerts]
+eval_interval_s = 0.1
+window_s = 3.0
+quiet_s = 2.0
+line_loss_messages = 50
+ack_latency_p99_ms = 25.0
+session_down_for_s = 0.5

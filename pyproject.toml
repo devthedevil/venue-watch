@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "venuewatch"
+version = "0.1.0"
+description = "A trading-connectivity lab: a simulated exchange, and the monitoring, fault injection and automated recovery around it."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "devthedevil" }]
+dependencies = []
+
+[project.scripts]
+venuewatch = "venuewatch.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = ["scenario: end-to-end fault scenarios that start real processes and sockets"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "C4", "RUF"]
+ignore = ["RUF012"]
+
+[tool.ruff.lint.per-file-ignores]
+# Holds kernel output captured verbatim, long lines included.
+"tests/test_hoststats.py" = ["E501"]

@@ -1,0 +1,59 @@
+# venuewatch settings. These are the built-in defaults: delete any line and
+# the value stays the same. Timers follow common venue conventions
+# (one-second heartbeats). For fast timers that make faults play out in
+# seconds, use config/demo.toml.
+
+[feed]
+session = "SIM0000001"          # MoldUDP64 session, exactly 10 characters
+interface = "127.0.0.1"         # address of the interface the feed arrives on
+rerequest = "127.0.0.1:31010"   # retransmission request server
+
+[feed.lines.A]
+group = "239.192.77.1"
+port = 31001
+
+[feed.lines.B]
+group = "239.192.77.2"
+port = 31002
+
+[gateway]
+endpoint = "127.0.0.1:31020"
+username = "VWATCH"
+password = "simulator"          # simulator credential only; it protects nothing
+session = "ORDERS0001"
+
+[exchange]
+control = "127.0.0.1:31030"     # fault injection port of the simulator
+quote_rate = 2000.0             # messages per second
+messages_per_packet = 1
+seed = 7                        # synthetic prices are a seeded random walk
+symbols = ["ALFA", "BRVO", "CHRL", "DLTA", "ECHO", "FXTR"]
+retain_messages = 500000        # kept for retransmission
+
+[monitor]
+http = "127.0.0.1:9108"         # /metrics, /status, /healthz
+rcvbuf = 0                      # bytes per feed socket; 0 keeps the kernel default
+order_rate = 50.0               # probe orders per second while the gate is open
+event_log = "venuewatch-events.jsonl"
+
+[timing]
+feed_heartbeat_s = 1.0
+line_silent_s = 3.0             # a line with no data or heartbeat for this long is down
+arbitration_window_ms = 5.0     # wait this long for the other line before re-requesting
+rerequest_timeout_ms = 100.0
+rerequest_attempts = 3
+session_heartbeat_s = 1.0
+session_stale_s = 2.5           # no data from the gateway: warn
+session_dead_s = 5.0            # no data from the gateway: close and reconnect
+login_timeout_s = 3.0
+reconnect_base_s = 0.25         # first retry delay; doubles up to reconnect_max_s
+reconnect_max_s = 5.0
+gate_reopen_s = 2.0             # healthy this long before order flow resumes
+
+[alerts]
+eval_interval_s = 0.5
+window_s = 10.0                 # sliding window for loss, drops and latency
+quiet_s = 5.0                   # no alert firing this long closes the incident
+line_loss_messages = 50
+ack_latency_p99_ms = 25.0
+session_down_for_s = 1.0
