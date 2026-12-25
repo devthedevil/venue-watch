@@ -69,7 +69,13 @@ def test_strict_mode_fails_on_warnings():
     relaxed = preflight("-i", "lo", "-m", "99999999999")
     strict = preflight("-i", "lo", "-m", "99999999999", "--strict")
     assert strict.returncode == 1
-    assert relaxed.stdout == strict.stdout
+
+    # Compare outcomes, not text: details such as the clock offset are live
+    # readings and change from one run to the next.
+    def outcomes(result):
+        return [line[:35] for line in result.stdout.splitlines() if line.startswith("[")]
+
+    assert outcomes(relaxed) == outcomes(strict) != []
 
 
 def test_missing_interface_fails():
