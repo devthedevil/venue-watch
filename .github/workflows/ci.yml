@@ -1,0 +1,52 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Install
+        run: pip install -e . -r requirements-dev.txt
+
+      - name: Lint Python
+        run: |
+          ruff check .
+          ruff format --check .
+
+      - name: Lint Bash
+        run: shellcheck scripts/*.sh
+
+      - name: Unit and integration tests
+        run: pytest -m "not scenario"
+
+      - name: End-to-end fault scenarios
+        run: pytest -m scenario
+
+      - name: Pre-market host check runs
+        run: ./scripts/preflight.sh -i lo
+
+      - name: Lab starts, reports healthy and stops
+        run: |
+          export VW_RUN_DIR="$RUNNER_TEMP/lab"
+          ./scripts/labctl.sh start
+          ./scripts/labctl.sh status
+          curl --fail --silent http://127.0.0.1:9108/healthz
+          ./scripts/labctl.sh stop
